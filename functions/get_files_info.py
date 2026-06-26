@@ -1,4 +1,4 @@
-from os import path
+from os import path, listdir
 
 def get_files_info(working_directory: str, directory: str = ".") -> str:
     try:
@@ -10,9 +10,17 @@ def get_files_info(working_directory: str, directory: str = ".") -> str:
         if not validate_target_path:
             return f'Error: Cannot list "{directory}" as it is outside the permitted working directory'
 
-        if not path.isdir(directory):
+        if not path.isdir(target_dir):
             return f'Error: "{directory}" is not a directory'
         
-        return f'Success: "{directory}" is within the working directory'
+        dir_info = ""
+        
+        for i in listdir(target_dir):
+            item_path = path.join(target_dir, i)
+            is_dir = path.isdir(item_path)
+            size = path.getsize(item_path)
+            dir_info += f'- {i} file_size={size} bytes, is_dir={is_dir}\n'
+        
+        return dir_info
     except Exception as e:
         return f'Error: {e}'

@@ -24,7 +24,7 @@ def main():
         types.Content(role="user", parts=[types.Part(text=args.user_prompt)])
     ]
 
-    resp = client.models.generate_content(
+    resp = client.models.generate_content_stream(
         model="gemini-3.1-flash-lite",
         contents=messages,
     )
