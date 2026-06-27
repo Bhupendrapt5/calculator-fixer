@@ -3,11 +3,23 @@ import os
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
-
-
+from call_function import available_functions
 
 def main():
     print("Hello from llm-calculator-fixer!")
+
+    system_prompt = """
+        You are a helpful AI coding agent.
+
+        When a user asks a question or makes a request, make a function call plan. You can perform the following operations:
+
+        - List files and directories
+        - Read file contents
+        - Execute Python files with optional arguments
+        - Write or overwrite files
+
+        All paths you provide should be relative to the working directory. You do not need to specify the working directory in your function calls as it is automatically injected for security reasons.
+        """
 
     load_dotenv()
     api_key = os.environ.get("GEMINI_API_KEY")
@@ -24,14 +36,23 @@ def main():
         types.Content(role="user", parts=[types.Part(text=args.user_prompt)])
     ]
 
-    resp = client.models.generate_content_stream(
+    resp = client.models.generate_content(
         model="gemini-3.1-flash-lite",
         contents=messages,
+        config=types.GenerateContentConfig(
+            tools=[available_functions],
+            system_instruction=system_prompt,
+        )
     )
     if args.verbose:
         print(f"User prompt: {args.user_prompt}")
         print("Prompt tokens: {resp.usage_metadata.prompt_token_count}\nResponse tokens: {resp.usage_metadata.candidates_token_count}")
+    
     print(resp.text)
+
+    if resp.function_calls is not None:
+        for function_call in resp.function_calls:
+            print(f"Calling function: {function_call.name}({function_call.args})")
 
   
 

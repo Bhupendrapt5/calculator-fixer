@@ -1,7 +1,8 @@
 from os import path, makedirs
+from google.genai import types
 
 
-def write_file(working_directory: str, file_path: str, content: str) -> str:
+def write_file_content(working_directory: str, file_path: str, content: str) -> str:
     try:
         # Get the absolute path
         abs_working_dir = path.abspath(working_directory)
@@ -27,3 +28,23 @@ def write_file(working_directory: str, file_path: str, content: str) -> str:
         return f'Successfully wrote to "{file_path}" ({len(content)} characters written)'
     except Exception as e:
         return f'Error: {e}'
+
+
+schema_write_files_content = types.FunctionDeclaration(
+    name="write_file",
+    description="Writes content to a file from a specified directory relative to the working directory",
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        required=["file_path","content"],
+        properties={
+            "file_path": types.Schema(
+                type=types.Type.STRING,
+                description="File path to write to, relative to the working directory",
+            ),
+            "content": types.Schema(
+                type=types.Type.STRING,
+                description="contet to write to the file",
+            ),
+        },
+    ),
+)
