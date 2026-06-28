@@ -3,7 +3,7 @@ import os
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
-from call_function import available_functions
+from call_function import available_functions, call_function
 
 def main():
     print("Hello from llm-calculator-fixer!")
@@ -46,15 +46,23 @@ def main():
     )
     if args.verbose:
         print(f"User prompt: {args.user_prompt}")
-        print("Prompt tokens: {resp.usage_metadata.prompt_token_count}\nResponse tokens: {resp.usage_metadata.candidates_token_count}")
+        print(f"Prompt tokens: {resp.usage_metadata.prompt_token_count}\nResponse tokens: {resp.usage_metadata.candidates_token_count}")
     
     print(resp.text)
 
     if resp.function_calls is not None:
         for function_call in resp.function_calls:
-            print(f"Calling function: {function_call.name}({function_call.args})")
+            function_call_response = call_function(function_call, verbose=args.verbose)
 
-  
+            if (function_call_response.parts is None 
+                or function_call_response.parts[0].function_response is None
+                or function_call_response.parts[0].function_response.response is None):
+                print(f"failed response -> {function_call_response}")
+                raise Exception(f"Function call {function_call.name} failed: {function_call_response.parts[0].text}")
+            
+            if args.verbose:
+                print(f"-> {function_call_response.parts[0].function_response.response}")
+            
 
 
 if __name__ == "__main__":

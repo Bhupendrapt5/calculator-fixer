@@ -23,7 +23,7 @@ def write_file_content(working_directory: str, file_path: str, content: str) -> 
         if not path.isdir(parent_fire):
             makedirs(parent_fire)
             
-        with open("target_path", "w") as f:
+        with open(target_path, "w") as f:
             f.write(content)
         return f'Successfully wrote to "{file_path}" ({len(content)} characters written)'
     except Exception as e:
